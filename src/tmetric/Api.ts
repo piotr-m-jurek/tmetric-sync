@@ -10,14 +10,14 @@ export class TMetricApi extends Effect.Service<TMetricApi>()("TMetric", {
         const token = yield* Config
             .string("TMETRIC_TOKEN")
             .pipe(Config.branded(TMetricToken))
-        const headers = endpoints.authHeader(token)
+        const authHeaders = endpoints.authHeader(token)
 
         return {
             getUser: Effect.gen(function*() {
                 const userProfile = endpoints.userProfile
 
                 const resp = yield* Effect.tryPromise({
-                    try: () => fetch(userProfile, { headers: JSON.parse(headers) }),
+                    try: () => fetch(userProfile, { headers: authHeaders as unknown as Record<string, string> }),
                     catch: (e) =>
                         e instanceof Error ?
                             new BodyError({ cause: e }) :
@@ -46,7 +46,7 @@ export class TMetricApi extends Effect.Service<TMetricApi>()("TMetric", {
                     const projects = endpoints.getProjects(props)
 
                     const resp = yield* Effect.tryPromise({
-                        try: () => fetch(projects, { method: "GET", headers: JSON.parse(headers) }),
+                        try: () => fetch(projects, { method: "GET", headers: authHeaders as unknown as Record<string, string> }),
                         catch: (e) =>
                             e instanceof Error ?
                                 new BodyError({ cause: e }) :
@@ -81,7 +81,7 @@ export class TMetricApi extends Effect.Service<TMetricApi>()("TMetric", {
                         try: () =>
                             fetch(url, {
                                 method: "POST",
-                                headers: JSON.parse(headers),
+                                headers: authHeaders as unknown as Record<string, string>,
                                 body: JSON.stringify(props.entry)
                             }),
                         catch: (e) =>
@@ -95,7 +95,7 @@ export class TMetricApi extends Effect.Service<TMetricApi>()("TMetric", {
                             cause: new Error(`Failed to post time entry: ${resp.statusText}`)
                         })
                     }
-                    return yield* Effect.succeed(`Posted time entry ${props.entry.details}`)
+                    return yield* Effect.succeed(`Posted time entry ${props.entry.details.projectId}`)
                 })
         }
     }),
