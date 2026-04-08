@@ -5,5 +5,4 @@ export class IntermediateEntry extends Schema.Class<IntermediateEntry>("Intermed
     description: Schema.String,
     start: Schema.String,
     end: Schema.String
-}) {
-}
+}) {}

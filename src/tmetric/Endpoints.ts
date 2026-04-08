@@ -13,13 +13,12 @@ export class TMetricEndpoints extends Effect.Service<TMetricEndpoints>()("TMetri
     effect: Effect.gen(function*() {
         const baseUrl = yield* TMetricUrlV3
         return {
-            authHeader: (token: TMetricToken) =>
-                TmetricAuthHeader.make({
-                    "Accept": "*/*",
-                    "Accept-Encoding": "gzip, deflate, br",
-                    "Authorization": `Bearer  ${token}`,
-                    "Content-Type": "application/json"
-                }),
+            authHeader: (token: TMetricToken) => (TmetricAuthHeader.make({
+                "Accept": "*/*",
+                "Accept-Encoding": "gzip, deflate, br",
+                "Authorization": `Bearer  ${token}`,
+                "Content-Type": "application/json"
+            })),
 
             userProfile: `${baseUrl}/user`,
 

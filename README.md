@@ -2,6 +2,8 @@
 
 ## Todo:
 
+- [ ] fix tmetric types
+
 - make config into service
   - so that i can just point to the tmetric token or toggl token
 - make wizard: ask for keys of toggl and tmetric

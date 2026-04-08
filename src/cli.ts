@@ -30,8 +30,8 @@ import { TogglApi } from "./toggl/index.js"
 //   version: "0.0.0"
 // })
 
-const startDate = StartDate.make("2025-10-01T00:00:00Z")
-const endDate = EndDate.make("2025-10-31T23:59:59Z")
+const startDate = StartDate.make("2026-01-01T00:00:00Z")
+const endDate = EndDate.make("2026-02-01T23:59:59Z")
 
 const program = Effect.gen(function*() {
     const tmetric = yield* TMetricApi
@@ -68,6 +68,7 @@ const program = Effect.gen(function*() {
     const entriesOps = filteredTogglTimeEntries.flatMap((entry) => {
         const projectId = tmetricProjects.find((project) => project.name === entry.project)?.id
         if (!projectId) {
+            console.error(`Project ${entry.project} not found in TMetric, skipping entry`)
             return []
         }
         const tmetricEntry = TMetricTimeEntrySchema.make({
@@ -78,6 +79,14 @@ const program = Effect.gen(function*() {
         return tmetric.postTimeEntry({ accountId: user.activeAccountId, userId: user.id, entry: tmetricEntry })
     })
 
+    yield* Console.log(
+        "Mapped",
+        filteredTogglTimeEntries.length,
+        "toggl entries to",
+        entriesOps.length,
+        "tmetric entries"
+    )
+    yield* Console.log("Posting", entriesOps.length, "entries to TMetric")
     const tmetricEntries = yield* Effect.all(entriesOps, { concurrency: "unbounded" })
 
     yield* Console.log("tmetricEntries posting response", tmetricEntries)
